@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Self-Care Fluency Probes — ABA 588</title>
+<style>
+:root{--navy:#1B4F72;--green:#1A6B4A;--amber:#BA7517;--red:#A32D2D;--bg:#F8F9FA;--card:#FFFFFF;--border:#DEE2E6;--txt:#1C2833;--muted:#6C757D}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+.app{max-width:680px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.header h1{font-size:19px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.header p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:1rem}
+.tabs{display:flex;gap:2px;border-bottom:2px solid var(--border);margin-bottom:1.5rem}
+.tab{padding:8px 16px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s}
+.tab.active{color:var(--navy);border-bottom-color:var(--navy)}
+.tab-content{display:none}.tab-content.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.btn{padding:10px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .2s}
+.btn-primary{background:var(--navy);color:#fff;width:100%}
+.btn-primary:hover{opacity:.88}
+.btn-success{background:var(--green);color:#fff}
+.btn-success:hover{opacity:.88}
+.btn-sm{padding:6px 14px;font-size:13px}
+.big-timer{font-size:72px;font-weight:700;color:var(--navy);text-align:center;margin:1rem 0;font-variant-numeric:tabular-nums}
+.tally{font-size:48px;font-weight:700;color:var(--green);text-align:center;margin:.5rem 0}
+.tally-btn{width:120px;height:120px;border-radius:50%;border:3px solid var(--green);background:var(--card);font-size:36px;cursor:pointer;margin:0 auto;display:block;transition:background .15s}
+.tally-btn:active{background:#EAFAF1}
+.status{font-size:13px;color:var(--muted);text-align:center;margin:.5rem 0}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.stat-box{background:var(--bg);border-radius:8px;padding:.75rem;text-align:center}
+.stat-num{font-size:28px;font-weight:700;color:var(--navy)}
+.stat-label{font-size:11px;color:var(--muted);margin-top:2px}
+.chart-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:1rem}
+canvas{width:100%!important}
+.log-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.log-row:last-child{border-bottom:none}
+.badge{font-size:11px;padding:2px 8px;border-radius:20px;background:#E8F5E9;color:var(--green);font-weight:500}
+.section-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem}
+.prompt-box{background:#EBF5FB;border-left:4px solid var(--navy);padding:.875rem;border-radius:0 8px 8px 0;font-size:13px;line-height:1.6;margin-bottom:1rem}
+select,input[type=date]{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--card);color:var(--txt);margin-bottom:.5rem}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Self-Care Fluency Probes</h1>
+    <p>Assignment 2 — ABA 588: Early Practice & Experiential Skills. Run one 1-minute probe per session, 3 sessions per week. Say positive statements about yourself aloud and tap the counter for each one.</p>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('instructions')">Instructions</button>
+    <button class="tab" onclick="showTab('probe')">Run Probe</button>
+    <button class="tab" onclick="showTab('chart')">Chart & Log</button>
+    <button class="tab" onclick="showTab('reflection')">Reflection Guide</button>
+  </div>
+
+  <!-- INSTRUCTIONS -->
+  <div id="tab-instructions" class="tab-content active">
+    <div class="card">
+      <div class="section-label">What to do each session</div>
+      <div class="prompt-box">Say positive statements about yourself aloud — non-repeating, 1 to 4 words each. Count only statements you actually say out loud. The timer runs for exactly 1 minute.</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6">Examples: "Persistent" · "Good listener" · "I care deeply" · "Hard worker" · "Creative thinker" · "Resilient" · "Empathetic" · "Dedicated"</p>
+    </div>
+    <div class="card">
+      <div class="section-label">Rules</div>
+      <p style="font-size:13px;line-height:1.8;color:var(--txt)">
+        ✓ Say each statement aloud before counting it<br>
+        ✓ Statements must be 1–4 words<br>
+        ✓ No repeating the same statement in the same probe<br>
+        ✓ Statements can be things you believe, aspire to believe, or have heard others say about you<br>
+        ✓ Run 3 sessions per week — every week for 15 modules<br>
+        ✓ Export your chart data weekly and submit to Canvas (5 points per week)
+      </p>
+    </div>
+    <button class="btn btn-primary" onclick="showTab('probe')">Go to Run Probe →</button>
+  </div>
+
+  <!-- PROBE -->
+  <div id="tab-probe" class="tab-content">
+    <div class="card" style="text-align:center">
+      <div class="section-label">Session date</div>
+      <input type="date" id="probeDate" style="max-width:200px;margin:0 auto .75rem"/>
+      <div class="big-timer" id="timer">1:00</div>
+      <div class="status" id="timerStatus">Press Start to begin your 1-minute probe</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="section-label">Tap for each statement you say aloud</div>
+      <div class="tally" id="tally">0</div>
+      <button class="tally-btn" id="tallyBtn" onclick="addTally()" disabled>+</button>
+      <p style="font-size:12px;color:var(--muted);margin-top:.75rem">Tap once per statement as you say it</p>
+    </div>
+    <div class="grid-2" style="margin-bottom:1rem">
+      <button class="btn btn-primary" id="startBtn" onclick="startProbe()">Start Probe</button>
+      <button class="btn" style="background:var(--border);color:var(--txt)" id="resetBtn" onclick="resetProbe()">Reset</button>
+    </div>
+    <div id="saveSection" style="display:none">
+      <div class="card" style="background:#EAFAF1;border-color:#82E0AA">
+        <p style="font-size:14px;font-weight:600;color:var(--green);margin-bottom:.5rem">✓ Probe complete!</p>
+        <p style="font-size:13px;color:#1E8449;margin-bottom:.75rem">You said <strong id="finalCount">0</strong> statements in 1 minute.</p>
+        <button class="btn btn-success" style="width:100%" onclick="saveProbe()">Save and log this session</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHART & LOG -->
+  <div id="tab-chart" class="tab-content">
+    <div class="chart-wrap">
+      <div class="section-label">Statements per minute — all sessions</div>
+      <canvas id="myChart" height="200"></canvas>
+    </div>
+    <div class="grid-2" style="margin-bottom:1rem">
+      <button class="btn btn-success btn-sm" onclick="exportCSV()">Export CSV for Canvas</button>
+      <button class="btn btn-sm" style="background:var(--border);color:var(--txt)" onclick="clearLog()">Clear all data</button>
+    </div>
+    <div class="card">
+      <div class="section-label">Session log</div>
+      <div id="logList"><p style="font-size:13px;color:var(--muted)">No sessions logged yet. Run your first probe to see data here.</p></div>
+    </div>
+  </div>
+
+  <!-- REFLECTION -->
+  <div id="tab-reflection" class="tab-content">
+    <div class="card">
+      <div class="section-label">Final reflection paper — due Module 15 (3–5 pages)</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem">Address all four sections in your reflection paper. Export your chart data from the Chart & Log tab to include with your submission.</p>
+    </div>
+    <div class="card">
+      <div class="section-label" style="color:var(--navy)">Section 1 — What the data show</div>
+      <p style="font-size:13px;line-height:1.7">Describe your celeration trend across the semester. Did your rate of positive self-statements increase, decrease, or remain flat? Where were the notable accelerations or decelerations? Were there weeks where your data dropped — what was happening during those weeks?</p>
+    </div>
+    <div class="card">
+      <div class="section-label" style="color:var(--navy)">Section 2 — What was hard</div>
+      <p style="font-size:13px;line-height:1.7">What did you notice about the experience of saying positive things about yourself aloud? Was it easy, uncomfortable, or both at different points in the semester? What does that tell you about your relationship with your own professional self-image?</p>
+    </div>
+    <div class="card">
+      <div class="section-label" style="color:var(--navy)">Section 3 — The professional connection</div>
+      <p style="font-size:13px;line-height:1.7">How does your capacity to speak positively about yourself connect to your clinical practice? Specifically: how might your own internal self-talk affect the compassionate care you are able to extend to supervisees and clients? Connect your data to the compassionate care chain (self → supervisee → client).</p>
+    </div>
+    <div class="card">
+      <div class="section-label" style="color:var(--navy)">Section 4 — Going forward</div>
+      <p style="font-size:13px;line-height:1.7">What specific self-care practice will you maintain beyond this course? Name the behavior, the frequency, and how you will track it. What does your celeration data tell you about what conditions support your practice — and what conditions undermine it?</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+const STORAGE_KEY='aba588_selfcare_v1';
+let sessions=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+let timerInterval=null, timeLeft=60, count=0, running=false, done=false;
+
+function showTab(name){
+  document.querySelectorAll('.tab,.tab-content').forEach(el=>el.classList.remove('active'));
+  document.querySelector(`[onclick="showTab('${name}')"]`).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='chart')renderChart();
+}
+
+function startProbe(){
+  if(running)return;
+  running=true; done=false; count=0; timeLeft=60;
+  document.getElementById('tally').textContent='0';
+  document.getElementById('saveSection').style.display='none';
+  document.getElementById('startBtn').disabled=true;
+  document.getElementById('tallyBtn').disabled=false;
+  document.getElementById('timerStatus').textContent='Recording — tap the counter for each statement';
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    const m=Math.floor(timeLeft/60), s=timeLeft%60;
+    document.getElementById('timer').textContent=`${m}:${s.toString().padStart(2,'0')}`;
+    if(timeLeft<=0){
+      clearInterval(timerInterval);
+      running=false; done=true;
+      document.getElementById('timerStatus').textContent='Time is up!';
+      document.getElementById('tallyBtn').disabled=true;
+      document.getElementById('finalCount').textContent=count;
+      document.getElementById('saveSection').style.display='block';
+      document.getElementById('startBtn').disabled=false;
+    }
+  },1000);
+}
+
+function addTally(){if(!running)return;count++;document.getElementById('tally').textContent=count;}
+
+function resetProbe(){
+  clearInterval(timerInterval);
+  running=false;done=false;count=0;timeLeft=60;
+  document.getElementById('timer').textContent='1:00';
+  document.getElementById('tally').textContent='0';
+  document.getElementById('timerStatus').textContent='Press Start to begin your 1-minute probe';
+  document.getElementById('startBtn').disabled=false;
+  document.getElementById('tallyBtn').disabled=true;
+  document.getElementById('saveSection').style.display='none';
+}
+
+function saveProbe(){
+  const date=document.getElementById('probeDate').value||new Date().toISOString().split('T')[0];
+  sessions.push({date,count,ts:Date.now()});
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(sessions));
+  resetProbe();
+  renderLog();
+  showTab('chart');
+}
+
+function renderLog(){
+  const el=document.getElementById('logList');
+  if(!sessions.length){el.innerHTML='<p style="font-size:13px;color:var(--muted)">No sessions logged yet.</p>';return;}
+  el.innerHTML=sessions.slice().reverse().map(s=>
+    `<div class="log-row"><span>${s.date}</span><span class="badge">${s.count} statements/min</span></div>`
+  ).join('');
+}
+
+let chartInst=null;
+function renderChart(){
+  renderLog();
+  const sorted=sessions.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const labels=sorted.map(s=>s.date);
+  const data=sorted.map(s=>s.count);
+  const ctx=document.getElementById('myChart').getContext('2d');
+  if(chartInst)chartInst.destroy();
+  chartInst=new Chart(ctx,{
+    type:'line',
+    data:{labels,datasets:[{label:'Statements per minute',data,borderColor:'#1B4F72',backgroundColor:'rgba(27,79,114,0.08)',tension:0.3,pointRadius:5,pointBackgroundColor:'#1B4F72'}]},
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,title:{display:true,text:'Statements / min'}},x:{title:{display:true,text:'Session date'}}}}
+  });
+}
+
+function exportCSV(){
+  if(!sessions.length){alert('No data to export yet.');return;}
+  const sorted=sessions.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  let csv='Date,Statements per Minute,Session #\n';
+  sorted.forEach((s,i)=>csv+=`${s.date},${s.count},${i+1}\n`);
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='SelfCare_Fluency_Probes.csv';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+function clearLog(){
+  if(!confirm('Delete all session data? This cannot be undone.'))return;
+  sessions=[];localStorage.removeItem(STORAGE_KEY);
+  renderChart();
+}
+
+// Init
+document.getElementById('probeDate').value=new Date().toISOString().split('T')[0];
+renderLog();
+</script>
+</body>
+</html>
