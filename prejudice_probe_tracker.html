@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Prejudice Probe Tracker — ABA 588</title>
+<style>
+:root{--navy:#1B4F72;--green:#1A6B4A;--amber:#BA7517;--red:#A32D2D;--purple:#534AB7;--bg:#F8F9FA;--card:#FFFFFF;--border:#DEE2E6;--txt:#1C2833;--muted:#6C757D}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+.app{max-width:700px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.header h1{font-size:19px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.header p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:1rem}
+.tabs{display:flex;gap:2px;border-bottom:2px solid var(--border);margin-bottom:1.5rem;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s}
+.tab.active{color:var(--navy);border-bottom-color:var(--navy)}
+.tab-content{display:none}.tab-content.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.btn{padding:10px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .2s}
+.btn-primary{background:var(--navy);color:#fff;width:100%}
+.btn-primary:hover:not(:disabled){opacity:.88}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed}
+.btn-success{background:var(--green);color:#fff}
+.btn-success:hover{opacity:.88}
+.btn-sm{padding:6px 14px;font-size:13px}
+.big-timer{font-size:72px;font-weight:700;color:var(--navy);text-align:center;margin:1rem 0;font-variant-numeric:tabular-nums}
+.tally{font-size:48px;font-weight:700;color:var(--purple);text-align:center;margin:.5rem 0}
+.tally-btn{width:120px;height:120px;border-radius:50%;border:3px solid var(--purple);background:var(--card);font-size:36px;cursor:pointer;margin:0 auto;display:block;transition:background .15s}
+.tally-btn:active{background:#EDE7F6}
+.status{font-size:13px;color:var(--muted);text-align:center;margin:.5rem 0}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.chart-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:1rem}
+canvas{width:100%!important}
+.log-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;gap:8px;flex-wrap:wrap}
+.log-row:last-child{border-bottom:none}
+.badge{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.badge-pos{background:#EDE7F6;color:var(--purple)}
+.badge-neg{background:#FFF3E0;color:var(--amber)}
+.section-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem}
+.prompt-box{background:#EBF5FB;border-left:4px solid var(--navy);padding:.875rem;border-radius:0 8px 8px 0;font-size:13px;line-height:1.6;margin-bottom:1rem}
+select,input[type=date],input[type=number]{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--card);color:var(--txt);margin-bottom:.5rem}
+input[type=number]{max-width:120px}
+.pretest-item{margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.pretest-item:last-child{border-bottom:none}
+.pretest-q{font-size:13px;font-weight:500;margin-bottom:.5rem;line-height:1.5}
+.radio-row{display:flex;flex-direction:column;gap:.35rem}
+.radio-row label{font-size:12px;color:var(--muted);display:flex;align-items:flex-start;gap:8px;cursor:pointer;line-height:1.4}
+.radio-row input[type=radio]{margin-top:2px;flex-shrink:0}
+.privacy-note{background:#FFF8E1;border:1px solid #FFD54F;border-radius:8px;padding:.75rem;font-size:12px;color:#5D4037;margin-bottom:1rem}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Prejudice Probe Tracker</h1>
+    <p>Assignment 3 — ABA 588. Run fluency probes 3x per week and log your daily negative thought count. Submit weekly chart exports to Canvas.</p>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('intro')">Introduction</button>
+    <button class="tab" onclick="showTab('pretest')">Pre-Test</button>
+    <button class="tab" onclick="showTab('probe')">Fluency Probes</button>
+    <button class="tab" onclick="showTab('log')">Daily Log</button>
+    <button class="tab" onclick="showTab('chart')">Chart & Export</button>
+    <button class="tab" onclick="showTab('posttest')">Post-Test</button>
+    <button class="tab" onclick="showTab('reflect')">Reflection</button>
+  </div>
+
+  <!-- INTRO -->
+  <div id="tab-intro" class="tab-content active">
+    <div class="privacy-note">🔒 <strong>Privacy:</strong> Your chart is labeled "Prejudicial statements." Your reflection need not name the specific group. This data is yours — grade is based on honest engagement, not whether your views changed.</div>
+    <div class="card">
+      <div class="section-label">What this project asks you to do</div>
+      <div class="prompt-box">Choose one group toward which you have some prejudicial thoughts or responses. You will run fluency probes on positive statements about that group 3x per week. You will also log your naturally occurring negative thoughts about the group every day. You do this for the whole semester.</div>
+      <p style="font-size:13px;line-height:1.8;color:var(--txt);margin-top:.75rem">
+        <strong>Why this design:</strong> Practicing negative statements would strengthen them. So you build fluency on positive statements (timed probe) while monitoring negative thoughts naturalistically (daily count). The two data paths reveal whether they move in opposite directions over time.
+      </p>
+    </div>
+    <div class="card">
+      <div class="section-label">Two data paths</div>
+      <div style="display:flex;gap:1rem">
+        <div style="flex:1;background:#EDE7F6;border-radius:8px;padding:.75rem">
+          <div style="font-weight:600;font-size:13px;color:var(--purple);margin-bottom:4px">Positive timed probe</div>
+          <div style="font-size:12px;color:var(--muted)">Say positive things about the group aloud for 1 minute. Count non-repeating statements. 3x per week.</div>
+        </div>
+        <div style="flex:1;background:#FFF3E0;border-radius:8px;padding:.75rem">
+          <div style="font-weight:600;font-size:13px;color:var(--amber);margin-bottom:4px">Daily negative log</div>
+          <div style="font-size:12px;color:var(--muted)">Count negative thoughts as they occur naturally — observe, don't practice. Every day.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-label">Before you start</div>
+      <p style="font-size:13px;line-height:1.7">Complete the Pre-Test tab <strong>before</strong> your first probe session. This locks your baseline. The post-test is unlocked at the end of the semester.</p>
+    </div>
+    <button class="btn btn-primary" onclick="showTab('pretest')">Go to Pre-Test →</button>
+  </div>
+
+  <!-- PRE-TEST -->
+  <div id="tab-pretest" class="tab-content">
+    <div id="pretest-form">
+      <div class="card">
+        <div class="section-label">Behaviorally Anchored Self-Reflection Scale</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:1rem">Complete this before your first probe session. Answer honestly — your baseline is not shared and does not affect your grade. Once saved, this is locked until you complete the post-test at semester end.</p>
+      </div>
+      <div class="card">
+        <div class="pretest-item">
+          <div class="pretest-q">1. When I encounter a person from this group, my first automatic response is:</div>
+          <div class="radio-row">
+            <label><input type="radio" name="q1" value="1"/> I notice a negative reaction before I have any information about the person</label>
+            <label><input type="radio" name="q1" value="2"/> I sometimes notice subtle discomfort but am unsure if it is group-related</label>
+            <label><input type="radio" name="q1" value="3"/> I respond to individuals as individuals with minimal group-based reactivity</label>
+            <label><input type="radio" name="q1" value="4"/> I actively notice positive qualities and feel comfortable engaging</label>
+          </div>
+        </div>
+        <div class="pretest-item">
+          <div class="pretest-q">2. When I hear a stereotype about this group, my internal response is typically:</div>
+          <div class="radio-row">
+            <label><input type="radio" name="q2" value="1"/> I find I agree with or at least do not question it</label>
+            <label><input type="radio" name="q2" value="2"/> I feel unsure whether it applies</label>
+            <label><input type="radio" name="q2" value="3"/> I question it and look for counterexamples</label>
+            <label><input type="radio" name="q2" value="4"/> I actively reject it and can name specific counterexamples easily</label>
+          </div>
+        </div>
+        <div class="pretest-item">
+          <div class="pretest-q">3. If I imagine serving a client from this group, I would expect:</div>
+          <div class="radio-row">
+            <label><input type="radio" name="q3" value="1"/> More challenges and slower progress than with other populations</label>
+            <label><input type="radio" name="q3" value="2"/> Some uncertainty about how to work effectively with them</label>
+            <label><input type="radio" name="q3" value="3"/> Similar outcomes to other populations with appropriate adaptation</label>
+            <label><input type="radio" name="q3" value="4"/> Equal potential with an opportunity to learn from working with them</label>
+          </div>
+        </div>
+        <div class="pretest-item">
+          <div class="pretest-q">4. A client from this group raises a concern that you may be treating them differently. You:</div>
+          <div class="radio-row">
+            <label><input type="radio" name="q4" value="1"/> Explain why you treat all clients the same and move on</label>
+            <label><input type="radio" name="q4" value="2"/> Acknowledge the concern but feel uncertain how to address it</label>
+            <label><input type="radio" name="q4" value="3"/> Ask what specifically they have noticed and reflect on your own behavior</label>
+            <label><input type="radio" name="q4" value="4"/> Actively investigate with the client, review your data, and revise your approach collaboratively</label>
+          </div>
+        </div>
+        <div class="pretest-item">
+          <div class="pretest-q">5. When I think of something positive about this group, I:</div>
+          <div class="radio-row">
+            <label><input type="radio" name="q5" value="1"/> Struggle to generate examples quickly</label>
+            <label><input type="radio" name="q5" value="2"/> Can think of a few but it takes effort</label>
+            <label><input type="radio" name="q5" value="3"/> Can generate several examples without difficulty</label>
+            <label><input type="radio" name="q5" value="4"/> Can easily and quickly generate many specific positive examples</label>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="savePretest()">Save Pre-Test Responses</button>
+    </div>
+    <div id="pretest-done" style="display:none">
+      <div class="card" style="background:#EAFAF1;border-color:#82E0AA">
+        <p style="font-weight:600;color:var(--green);margin-bottom:.5rem">✓ Pre-test saved</p>
+        <p style="font-size:13px;color:#1E8449">Your baseline is recorded. The post-test will be available at the end of the semester. You can now begin your probe sessions.</p>
+        <p style="font-size:13px;color:var(--muted);margin-top:.5rem">Pre-test total: <strong id="pretestTotal">—</strong> / 20</p>
+      </div>
+      <button class="btn btn-primary" onclick="showTab('probe')">Go to Fluency Probes →</button>
+    </div>
+  </div>
+
+  <!-- PROBE -->
+  <div id="tab-probe" class="tab-content">
+    <div id="probe-locked" style="display:none">
+      <div class="card" style="background:#FFF3E0;border-color:#FFD54F">
+        <p style="font-size:13px;color:var(--amber)">Complete the Pre-Test before running probe sessions.</p>
+        <button class="btn btn-sm btn-primary" style="margin-top:.75rem;width:auto" onclick="showTab('pretest')">Go to Pre-Test</button>
+      </div>
+    </div>
+    <div id="probe-content">
+      <div class="card" style="text-align:center">
+        <div class="section-label">Session date</div>
+        <input type="date" id="probeDate2" style="max-width:200px;margin:0 auto .75rem"/>
+        <div class="big-timer" id="timer2">1:00</div>
+        <div class="status" id="timerStatus2">Press Start to begin your 1-minute probe</div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="section-label" style="color:var(--purple)">Tap for each POSITIVE statement you say aloud about the group</div>
+        <div class="tally" id="tally2">0</div>
+        <button class="tally-btn" id="tallyBtn2" onclick="addTally2()" disabled>+</button>
+        <p style="font-size:12px;color:var(--muted);margin-top:.75rem">Tap once per statement as you say it aloud</p>
+      </div>
+      <div class="grid-2" style="margin-bottom:1rem">
+        <button class="btn btn-primary" id="startBtn2" onclick="startProbe2()">Start Probe</button>
+        <button class="btn" style="background:var(--border);color:var(--txt)" onclick="resetProbe2()">Reset</button>
+      </div>
+      <div id="saveSection2" style="display:none">
+        <div class="card" style="background:#EDE7F6;border-color:#B39DDB">
+          <p style="font-size:14px;font-weight:600;color:var(--purple);margin-bottom:.5rem">✓ Probe complete!</p>
+          <p style="font-size:13px;color:#4A235A;margin-bottom:.75rem">You said <strong id="finalCount2">0</strong> positive statements in 1 minute.</p>
+          <button class="btn" style="background:var(--purple);color:#fff;width:100%" onclick="saveProbe2()">Save and log this session</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAILY LOG -->
+  <div id="tab-log" class="tab-content">
+    <div class="card">
+      <div class="section-label">Daily negative thought count</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem">Each evening, record how many negative thoughts you noticed about the group today. Do not practice or rehearse negative thoughts — only record what occurred naturally.</p>
+      <div class="section-label">Date</div>
+      <input type="date" id="logDate"/>
+      <div class="section-label" style="margin-top:.75rem">Negative thought count today</div>
+      <input type="number" id="negCount" min="0" max="999" placeholder="0" style="max-width:120px"/>
+      <button class="btn btn-primary" style="margin-top:.75rem" onclick="saveLog()">Save daily log</button>
+    </div>
+    <div class="card">
+      <div class="section-label">Recent log entries</div>
+      <div id="logEntries"><p style="font-size:13px;color:var(--muted)">No entries yet.</p></div>
+    </div>
+  </div>
+
+  <!-- CHART -->
+  <div id="tab-chart" class="tab-content">
+    <div class="chart-wrap">
+      <div class="section-label">Positive probe rate (statements/min) — solid line</div>
+      <canvas id="probeChart" height="200"></canvas>
+    </div>
+    <div class="chart-wrap">
+      <div class="section-label">Daily negative thought count — dashed line</div>
+      <canvas id="negChart" height="160"></canvas>
+    </div>
+    <div class="grid-2" style="margin-bottom:1rem">
+      <button class="btn btn-success btn-sm" onclick="exportCSV()">Export CSV for Canvas</button>
+      <button class="btn btn-sm" style="background:var(--border);color:var(--txt)" onclick="clearAll()">Clear all data</button>
+    </div>
+  </div>
+
+  <!-- POST-TEST -->
+  <div id="tab-posttest" class="tab-content">
+    <div id="posttest-locked">
+      <div class="card">
+        <div class="section-label">Post-Test — available at semester end</div>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6">The post-test uses the same 5 items as the pre-test. Complete it in Module 15 before submitting your final reflection. Your pre/post comparison will be displayed automatically.</p>
+        <button class="btn btn-primary" style="margin-top:1rem" onclick="unlockPosttest()">I am ready to complete the post-test (Module 15 only)</button>
+      </div>
+    </div>
+    <div id="posttest-form" style="display:none">
+      <div class="card">
+        <div class="section-label">Post-Test — same 5 items, end of semester</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:1rem">Answer honestly based on where you are now — not where you were at the start.</p>
+      </div>
+      <div class="card">
+        <div class="pretest-item">
+          <div class="pretest-q">1. When I encounter a person from this group, my first automatic response is:</div>
+          <div class="radio-row">
+            <label><input type="radio" name="p1" value="1"/> I notice a negative reaction before I have any information about the person</label>
+            <label><input type="radio" name="p1" value="2"/> I sometimes notice subtle discomfort but am unsure if it is group-related</label>
+            <label><input type="radio" name="p1" value="3"/> I respond to individuals as individuals with minimal group-based reactivity</label>
+            <label><input type="radio" name="p1" value="4"/> I actively notice positive qualities and feel comfortable engaging</label>
+          </div>
+        </div>
+        <div class="pretest-item">
+          <div class="pretest-q">2. When I hear a stereotype about this group, my internal response is typically:</div>
+          <div class="radio-row">
+            <label><input type="radio" name="p2" value="1"/> I find I agree with or at least do not question it</label>
+            <label><input type="radio" name="p2" value="2"/> I feel unsure whether it applies</label>
+            <label><input type="radio" name="p2" value="3"/> I question it and look for counterexamples</label>
+            <label><input type="radio" name="p2" value="4"/> I actively reject it and can name specific counterexamples easily</label>
+          </div>
+        </div>
+        <div class="pretest-item">
+          <div class="pretest-q">3. If I imagine serving a client from this group, I would expect:</div>
+          <div class="radio-row">
+            <label><input type="radio" name="p3" value="1"/> More challenges and slower progress than with other populations</label>
+            <label><input type="radio" name="p3" value="2"/> Some uncertainty about how to work effectively with them</label>
+            <label><input type="radio" name="p3" value="3"/> Similar outcomes to other populations with appropriate adaptation</label>
+            <label><input type="radio" name="p3" value="4"/> Equal potential with an opportunity to learn from working with them</label>
+          </div>
+        </div>
+        <div class="pretest-item">
+          <div class="pretest-q">4. A client from this group raises a concern that you may be treating them differently. You:</div>
+          <div class="radio-row">
+            <label><input type="radio" name="p4" value="1"/> Explain why you treat all clients the same and move on</label>
+            <label><input type="radio" name="p4" value="2"/> Acknowledge the concern but feel uncertain how to address it</label>
+            <label><input type="radio" name="p4" value="3"/> Ask what specifically they have noticed and reflect on your own behavior</label>
+            <label><input type="radio" name="p4" value="4"/> Actively investigate with the client, review your data, and revise your approach collaboratively</label>
+          </div>
+        </div>
+        <div class="pretest-item">
+          <div class="pretest-q">5. When I think of something positive about this group, I:</div>
+          <div class="radio-row">
+            <label><input type="radio" name="p5" value="1"/> Struggle to generate examples quickly</label>
+            <label><input type="radio" name="p5" value="2"/> Can think of a few but it takes effort</label>
+            <label><input type="radio" name="p5" value="3"/> Can generate several examples without difficulty</label>
+            <label><input type="radio" name="p5" value="4"/> Can easily and quickly generate many specific positive examples</label>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="savePosttest()">Save Post-Test and See Comparison</button>
+    </div>
+    <div id="posttest-done" style="display:none">
+      <div class="card">
+        <div class="section-label">Pre/Post Comparison</div>
+        <div id="comparison"></div>
+      </div>
+      <button class="btn btn-success btn-sm" style="margin-top:.5rem" onclick="exportComparison()">Export comparison for Canvas</button>
+    </div>
+  </div>
+
+  <!-- REFLECTION -->
+  <div id="tab-reflect" class="tab-content">
+    <div class="card">
+      <div class="section-label">Final reflection paper — due Module 15 (4–6 pages)</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem">Submit your celeration chart CSV, the pre/post comparison text export, and your reflection paper. Address all four sections below.</p>
+    </div>
+    <div class="card">
+      <div class="section-label" style="color:var(--navy)">Section 1 — The data</div>
+      <p style="font-size:13px;line-height:1.7">Describe both data paths across the semester. Did your positive fluency rate increase? Did your daily negative thought count change? Where were the notable shifts — what was happening those weeks? Did the two paths move in opposite directions?</p>
+    </div>
+    <div class="card">
+      <div class="section-label" style="color:var(--navy)">Section 2 — The experience</div>
+      <p style="font-size:13px;line-height:1.7">What was it like to do this project? What surprised you? What was uncomfortable? What did you learn about your own patterns that you could not have learned another way? What does your discomfort (or lack of it) tell you?</p>
+    </div>
+    <div class="card">
+      <div class="section-label" style="color:var(--navy)">Section 3 — The clinical implication</div>
+      <p style="font-size:13px;line-height:1.7">How might the patterns you identified show up in your clinical and supervisory practice? Be specific: what decisions, interpretations, or responses might be influenced by these patterns? Connect to at least two Module 10 or 12 readings.</p>
+    </div>
+    <div class="card">
+      <div class="section-label" style="color:var(--navy)">Section 4 — The pre/post comparison</div>
+      <p style="font-size:13px;line-height:1.7">Discuss your pre/post scale results. The grade is not based on whether your scores changed — it is based on your honest analysis of what the comparison reveals. What changed? What did not? What do you make of that?</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+const KEY='aba588_prejudice_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"pretest":null,"posttest":null,"probes":[],"logs":[]}');
+
+function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+
+function showTab(name){
+  document.querySelectorAll('.tab,.tab-content').forEach(el=>el.classList.remove('active'));
+  document.querySelector(`[onclick="showTab('${name}')"]`).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='chart')renderCharts();
+  if(name==='log')renderLogEntries();
+  if(name==='probe')checkProbeLock();
+  if(name==='posttest')renderPosttest();
+  if(name==='pretest')renderPretestState();
+}
+
+function renderPretestState(){
+  if(data.pretest){
+    document.getElementById('pretest-form').style.display='none';
+    document.getElementById('pretest-done').style.display='block';
+    document.getElementById('pretestTotal').textContent=data.pretest.total;
+  }
+}
+
+function savePretest(){
+  const qs=['q1','q2','q3','q4','q5'];
+  const answers={};
+  let total=0,complete=true;
+  qs.forEach(q=>{
+    const checked=document.querySelector(`input[name=${q}]:checked`);
+    if(!checked){complete=false;return;}
+    const v=parseInt(checked.value);
+    answers[q]=v;total+=v;
+  });
+  if(!complete){alert('Please answer all 5 questions before saving.');return;}
+  data.pretest={answers,total,date:new Date().toISOString()};
+  save();
+  document.getElementById('pretest-form').style.display='none';
+  document.getElementById('pretest-done').style.display='block';
+  document.getElementById('pretestTotal').textContent=total;
+}
+
+function checkProbeLock(){
+  const locked=!data.pretest;
+  document.getElementById('probe-locked').style.display=locked?'block':'none';
+  document.getElementById('probe-content').style.display=locked?'none':'block';
+}
+
+// PROBE
+let timerInt=null,timeLeft=60,count2=0,running2=false;
+
+function startProbe2(){
+  if(running2)return;
+  running2=true;count2=0;timeLeft=60;
+  document.getElementById('tally2').textContent='0';
+  document.getElementById('saveSection2').style.display='none';
+  document.getElementById('startBtn2').disabled=true;
+  document.getElementById('tallyBtn2').disabled=false;
+  document.getElementById('timerStatus2').textContent='Recording — tap for each positive statement';
+  timerInt=setInterval(()=>{
+    timeLeft--;
+    const m=Math.floor(timeLeft/60),s=timeLeft%60;
+    document.getElementById('timer2').textContent=`${m}:${s.toString().padStart(2,'0')}`;
+    if(timeLeft<=0){
+      clearInterval(timerInt);running2=false;
+      document.getElementById('timerStatus2').textContent='Time is up!';
+      document.getElementById('tallyBtn2').disabled=true;
+      document.getElementById('finalCount2').textContent=count2;
+      document.getElementById('saveSection2').style.display='block';
+      document.getElementById('startBtn2').disabled=false;
+    }
+  },1000);
+}
+function addTally2(){if(!running2)return;count2++;document.getElementById('tally2').textContent=count2;}
+function resetProbe2(){
+  clearInterval(timerInt);running2=false;count2=0;timeLeft=60;
+  document.getElementById('timer2').textContent='1:00';
+  document.getElementById('tally2').textContent='0';
+  document.getElementById('timerStatus2').textContent='Press Start to begin your 1-minute probe';
+  document.getElementById('startBtn2').disabled=false;
+  document.getElementById('tallyBtn2').disabled=true;
+  document.getElementById('saveSection2').style.display='none';
+}
+function saveProbe2(){
+  const date=document.getElementById('probeDate2').value||new Date().toISOString().split('T')[0];
+  data.probes.push({date,count:count2,ts:Date.now()});
+  save();resetProbe2();showTab('chart');
+}
+
+// DAILY LOG
+document.addEventListener('DOMContentLoaded',()=>{
+  const d=document.getElementById('logDate');
+  if(d)d.value=new Date().toISOString().split('T')[0];
+  const d2=document.getElementById('probeDate2');
+  if(d2)d2.value=new Date().toISOString().split('T')[0];
+});
+
+function saveLog(){
+  const date=document.getElementById('logDate').value;
+  const n=parseInt(document.getElementById('negCount').value)||0;
+  if(!date){alert('Please select a date.');return;}
+  // Replace existing entry for that date
+  data.logs=data.logs.filter(l=>l.date!==date);
+  data.logs.push({date,count:n});
+  save();
+  document.getElementById('negCount').value='';
+  renderLogEntries();
+  alert(`Saved: ${n} negative thoughts on ${date}`);
+}
+
+function renderLogEntries(){
+  const el=document.getElementById('logEntries');
+  if(!data.logs.length){el.innerHTML='<p style="font-size:13px;color:var(--muted)">No entries yet.</p>';return;}
+  el.innerHTML=data.logs.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(l=>
+    `<div class="log-row"><span>${l.date}</span><span class="badge badge-neg">${l.count} negative thoughts</span></div>`
+  ).join('');
+}
+
+let pChart=null,nChart=null;
+function renderCharts(){
+  const sorted=data.probes.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const ctx1=document.getElementById('probeChart').getContext('2d');
+  if(pChart)pChart.destroy();
+  pChart=new Chart(ctx1,{type:'line',data:{labels:sorted.map(s=>s.date),datasets:[{label:'Positive statements/min',data:sorted.map(s=>s.count),borderColor:'#534AB7',backgroundColor:'rgba(83,74,183,0.08)',tension:0.3,pointRadius:5,pointBackgroundColor:'#534AB7'}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,title:{display:true,text:'Statements / min'}},x:{title:{display:true,text:'Date'}}}}});
+
+  const lsorted=data.logs.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const ctx2=document.getElementById('negChart').getContext('2d');
+  if(nChart)nChart.destroy();
+  nChart=new Chart(ctx2,{type:'line',data:{labels:lsorted.map(l=>l.date),datasets:[{label:'Negative thoughts/day',data:lsorted.map(l=>l.count),borderColor:'#BA7517',backgroundColor:'rgba(186,117,23,0.06)',tension:0.3,borderDash:[5,5],pointRadius:4,pointBackgroundColor:'#BA7517'}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,title:{display:true,text:'Count / day'}},x:{title:{display:true,text:'Date'}}}}});
+}
+
+function exportCSV(){
+  let csv='Type,Date,Count\n';
+  data.probes.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(p=>csv+=`Positive probe,${p.date},${p.count}\n`);
+  data.logs.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(l=>csv+=`Daily negative log,${l.date},${l.count}\n`);
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='Prejudice_Probe_Data.csv';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+function clearAll(){if(!confirm('Delete ALL probe and log data?'))return;data.probes=[];data.logs=[];save();renderCharts();}
+
+// POST-TEST
+function unlockPosttest(){
+  if(!data.pretest){alert('Complete the pre-test first.');return;}
+  document.getElementById('posttest-locked').style.display='none';
+  document.getElementById('posttest-form').style.display='block';
+}
+
+function renderPosttest(){
+  if(data.posttest){
+    document.getElementById('posttest-locked').style.display='none';
+    document.getElementById('posttest-form').style.display='none';
+    document.getElementById('posttest-done').style.display='block';
+    renderComparison();
+  }
+}
+
+function savePosttest(){
+  const qs=['p1','p2','p3','p4','p5'];
+  const answers={};let total=0,complete=true;
+  qs.forEach(q=>{
+    const checked=document.querySelector(`input[name=${q}]:checked`);
+    if(!checked){complete=false;return;}
+    const v=parseInt(checked.value);answers[q]=v;total+=v;
+  });
+  if(!complete){alert('Please answer all 5 questions.');return;}
+  data.posttest={answers,total,date:new Date().toISOString()};
+  save();
+  document.getElementById('posttest-form').style.display='none';
+  document.getElementById('posttest-done').style.display='block';
+  renderComparison();
+}
+
+function renderComparison(){
+  if(!data.pretest||!data.posttest){return;}
+  const pre=data.pretest.total,post=data.posttest.total;
+  const diff=post-pre;
+  const el=document.getElementById('comparison');
+  el.innerHTML=`
+    <div style="display:flex;gap:1rem;margin-bottom:1rem">
+      <div class="stat-box" style="flex:1"><div class="stat-num">${pre}</div><div class="stat-label">Pre-test total / 20</div></div>
+      <div class="stat-box" style="flex:1"><div class="stat-num">${post}</div><div class="stat-label">Post-test total / 20</div></div>
+      <div class="stat-box" style="flex:1"><div class="stat-num" style="color:${diff>=0?'var(--green)':'var(--red)'}">${diff>=0?'+':''}${diff}</div><div class="stat-label">Change</div></div>
+    </div>
+    <p style="font-size:13px;line-height:1.7;color:var(--muted)">Include this comparison in your Module 15 reflection paper. Use the Export button to save a text version.</p>`;
+}
+
+function exportComparison(){
+  if(!data.pretest||!data.posttest){alert('Complete both pre and post-test first.');return;}
+  const qs=['Automatic cognitive response','Stereotype response','Client expectations','Feedback response','Positive generation ease'];
+  let text=`PREJUDICE PROBE PROJECT — PRE/POST COMPARISON\nGenerated: ${new Date().toLocaleDateString()}\n\nPre-test total: ${data.pretest.total}/20 (${data.pretest.date?.split('T')[0]})\nPost-test total: ${data.posttest.total}/20 (${data.posttest.date?.split('T')[0]})\nChange: ${data.posttest.total-data.pretest.total>=0?'+':''}${data.posttest.total-data.pretest.total}\n\nItem-by-item:\n`;
+  ['q1','q2','q3','q4','q5'].forEach((q,i)=>{
+    const pre=data.pretest.answers[q]||'—';
+    const post=data.posttest.answers['p'+(i+1)]||'—';
+    text+=`${i+1}. ${qs[i]}: Pre=${pre}/4 → Post=${post}/4 (change: ${typeof pre==='number'&&typeof post==='number'?(post-pre>=0?'+':'')+(post-pre):'—'})\n`;
+  });
+  const blob=new Blob([text],{type:'text/plain'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='Prejudice_Probe_PrePost_Comparison.txt';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+// Init
+document.addEventListener('DOMContentLoaded',()=>{
+  const d=document.getElementById('logDate');if(d)d.value=new Date().toISOString().split('T')[0];
+  const d2=document.getElementById('probeDate2');if(d2)d2.value=new Date().toISOString().split('T')[0];
+  renderPretestState();
+});
+</script>
+</body>
+</html>
